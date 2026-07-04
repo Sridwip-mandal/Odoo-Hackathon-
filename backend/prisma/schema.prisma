@@ -1,0 +1,317 @@
+// prisma/schema.prisma
+// Prisma Schema for the HRMS Database
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum Role {
+  SUPER_ADMIN
+  HR_ADMIN
+  EMPLOYEE
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+  LEAVE
+  HALF_DAY
+}
+
+enum LeaveType {
+  PAID
+  SICK
+  UNPAID
+}
+
+enum LeaveStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum PayrollStatus {
+  GENERATED
+  PAID
+}
+
+enum NotificationType {
+  ATTENDANCE
+  LEAVE
+  PAYROLL
+  PROFILE
+  SECURITY
+  SYSTEM
+}
+
+model Company {
+  id           String        @id @default(uuid())
+  name         String
+  logoUrl      String?
+  companyCode  String        @unique // e.g. "OI"
+  users        User[]
+  employees    Employee[]
+  departments  Department[]
+  designations Designation[]
+  locations    Location[]
+  holidays     Holiday[]
+  settings     Settings[]
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+}
+
+model User {
+  id                  String     @id @default(uuid())
+  loginId             String     @unique // e.g. "OIJODO20230001"
+  passwordHash        String
+  role                Role       @default(EMPLOYEE)
+  status              UserStatus @default(ACTIVE)
+  companyId           String
+  company             Company    @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  mustChangePassword  Boolean    @default(true)
+  employee            Employee?
+  sessions            Session[]
+  auditLogs           AuditLog[]
+  createdAt           DateTime   @default(now())
+  updatedAt           DateTime   @updatedAt
+}
+
+model Employee {
+  id                String       @id @default(uuid())
+  userId            String       @unique
+  user              User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  employeeCode      String       @unique // e.g. "EMP-0001"
+  firstName         String
+  lastName          String
+  personalEmail     String
+  phone             String
+  photoUrl          String?
+  joiningDate       DateTime
+  dob               DateTime?
+  address           String?
+  nationality       String?
+  gender            String?
+  maritalStatus     String?
+  emergencyContact  String?      // JSON string or plain text
+  pan               String?
+  aadhaar           String?
+  uan               String?
+  pfNumber          String?
+  bankAccount       String?
+  bankName          String?
+  ifscCode          String?
+  
+  // Relations
+  companyId         String
+  company           Company      @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  departmentId      String?
+  department        Department?  @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  designationId     String?
+  designation       Designation? @relation(fields: [designationId], references: [id], onDelete: SetNull)
+  locationId        String?
+  location          Location?    @relation(fields: [locationId], references: [id], onDelete: SetNull)
+  
+  managerId         String?
+  manager           Employee?    @relation("ManagerToEmployee", fields: [managerId], references: [id], onDelete: SetNull)
+  subordinates      Employee[]   @relation("ManagerToEmployee")
+  
+  attendances       Attendance[]
+  leaves            Leave[]      @relation("EmployeeLeaves")
+  approvedLeaves    Leave[]      @relation("ApprovedLeaves")
+  salaries          Salary[]
+  payrolls          Payroll[]
+  notifications     Notification[]
+  
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+}
+
+model Department {
+  id          String     @id @default(uuid())
+  companyId   String
+  company     Company    @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  name        String
+  code        String     @unique
+  description String?
+  employees   Employee[]
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+}
+
+model Designation {
+  id          String     @id @default(uuid())
+  companyId   String
+  company     Company    @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  name        String
+  code        String     @unique
+  description String?
+  employees   Employee[]
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+}
+
+model Location {
+  id          String     @id @default(uuid())
+  companyId   String
+  company     Company    @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  name        String
+  code        String     @unique
+  address     String
+  timezone    String     @default("UTC")
+  employees   Employee[]
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+}
+
+model Holiday {
+  id           String   @id @default(uuid())
+  companyId    String
+  company      Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  name         String
+  date         DateTime
+  isRestricted Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Attendance {
+  id              String           @id @default(uuid())
+  employeeId      String
+  employee        Employee         @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  date            DateTime         // Represents the day (YYYY-MM-DD 00:00:00)
+  checkIn         DateTime?
+  checkOut        DateTime?
+  workingHours    Float            @default(0.0)
+  breakHours      Float            @default(0.0)
+  lateMinutes     Int              @default(0)
+  overtimeMinutes Int              @default(0)
+  earlyExitMinutes Int             @default(0)
+  status          AttendanceStatus @default(ABSENT)
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  @@unique([employeeId, date])
+}
+
+model Leave {
+  id            String      @id @default(uuid())
+  employeeId    String
+  employee      Employee    @relation("EmployeeLeaves", fields: [employeeId], references: [id], onDelete: Cascade)
+  type          LeaveType
+  startDate     DateTime
+  endDate       DateTime
+  reason        String
+  attachmentUrl String?
+  status        LeaveStatus @default(PENDING)
+  comment       String?
+  approvedById  String?
+  approvedBy    Employee?   @relation("ApprovedLeaves", fields: [approvedById], references: [id], onDelete: SetNull)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+}
+
+model Salary {
+  id                String   @id @default(uuid())
+  employeeId        String
+  employee          Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  monthlySalary     Float    @default(0.0) // Gross Monthly Salary
+  annualSalary      Float    @default(0.0) // Gross Annual Salary
+  workingDays       Int      @default(22)
+  breakHours        Float    @default(1.0)
+  
+  // Earnings Components
+  basic             Float    @default(0.0)
+  hra               Float    @default(0.0)
+  standardAllowance Float    @default(0.0)
+  performanceBonus  Float    @default(0.0)
+  travelAllowance   Float    @default(0.0)
+  specialAllowance  Float    @default(0.0)
+  
+  // Deductions Components
+  pf                Float    @default(0.0)
+  professionalTax   Float    @default(0.0)
+  esi               Float    @default(0.0)
+  
+  netSalary         Float    @default(0.0)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+model Payroll {
+  id             String        @id @default(uuid())
+  employeeId     String
+  employee       Employee      @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  month          Int           // 1 to 12
+  year           Int
+  monthlySalary  Float         // Gross Monthly
+  basic          Float
+  hra            Float
+  allowances     Float         // Sum of standard, performance, travel, special
+  deductions     Float         // Sum of PF, ESI, Professional Tax
+  netSalary      Float         // Final payout
+  workingDays    Int           // Standard working days in month
+  presentDays    Float         // Actual present days
+  leavesCount    Float         // Approved paid leaves
+  payslipPdfPath String?
+  status         PayrollStatus @default(GENERATED)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  @@unique([employeeId, month, year])
+}
+
+model Notification {
+  id          String           @id @default(uuid())
+  employeeId  String
+  employee    Employee         @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  title       String
+  message     String
+  read        Boolean          @default(false)
+  type        NotificationType @default(SYSTEM)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+}
+
+model Session {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token     String   @unique
+  expiresAt DateTime
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now())
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action    String   // e.g. "CREATE_EMPLOYEE", "LOGIN", "GENERATE_PAYROLL"
+  details   String   // JSON payload or summary
+  ipAddress String?
+  createdAt DateTime @default(now())
+}
+
+model Settings {
+  id          String   @id @default(uuid())
+  companyId   String
+  company     Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  key         String
+  value       String
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([companyId, key])
+}

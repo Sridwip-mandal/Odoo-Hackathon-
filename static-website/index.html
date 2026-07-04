@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Odoo HRMS - Standalone Portal</title>
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+  <!-- Google Fonts: Inter & Orbitron -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Orbitron:wght@600;700&display=swap" rel="stylesheet">
+  <!-- Custom Glassmorphism Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- BACKGROUND DECORATIONS -->
+  <div class="glow-orb glow-top"></div>
+  <div class="glow-orb glow-bottom"></div>
+
+  <!-- ========================================== -->
+  <!-- 1. AUTHENTICATION SECTION (Login & Signup) -->
+  <!-- ========================================== -->
+  <div id="auth-container" class="container d-flex align-items-center justify-content-center min-vh-screen py-5">
+    
+    <!-- LOGIN VIEW -->
+    <div id="login-view" class="glass-card p-5 w-100 max-w-450 position-relative z-index-10 shadow-lg border-white-8">
+      <div class="text-center mb-4">
+        <div class="logo-box mx-auto mb-3 bg-purple-20 border-purple-30">
+          <i class="bi bi-shield-lock-fill text-purple fs-3"></i>
+        </div>
+        <h2 class="fw-bold tracking-tight">HR Portal Sign In</h2>
+        <p class="text-muted fs-7">Enter your generated Login ID and password to access the portal.</p>
+      </div>
+
+      <!-- Error alert -->
+      <div id="login-error" class="alert alert-danger d-none fs-7 py-2.5 px-3 border-danger-20 bg-danger-10 rounded-3 mb-3">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+        <span id="login-error-text"></span>
+      </div>
+
+      <form id="login-form" class="needs-validation" novalidate>
+        <div class="mb-3">
+          <label class="form-label uppercase-label text-muted fs-7 fw-semibold">Login ID</label>
+          <div class="input-group">
+            <span class="input-group-text bg-input border-end-0 border-white-15 text-muted"><i class="bi bi-person-fill"></i></span>
+            <input type="text" id="login-id-input" class="form-control bg-input border-start-0 border-white-15 text-white" placeholder="e.g. ASALME20260001" required>
+          </div>
+        </div>
+        <div class="mb-3">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <label class="form-label uppercase-label text-muted fs-7 fw-semibold mb-0">Password</label>
+            <a href="#" onclick="alert('Demo reset instructions: Please ask HR for credentials.')" class="text-purple fs-7 text-decoration-none fw-medium">Forgot?</a>
+          </div>
+          <div class="input-group">
+            <span class="input-group-text bg-input border-end-0 border-white-15 text-muted"><i class="bi bi-lock-fill"></i></span>
+            <input type="password" id="login-password-input" class="form-control bg-input border-start-0 border-white-15 text-white" placeholder="••••••••" required>
+            <button type="button" onclick="togglePasswordVisibility('login-password-input')" class="btn bg-input border-white-15 text-muted border-start-0"><i class="bi bi-eye"></i></button>
+          </div>
+        </div>
+        <div class="mb-4 d-flex justify-content-between align-items-center">
+          <div class="form-check fs-7 text-muted">
+            <input type="checkbox" id="login-remember" class="form-check-input bg-input border-white-20 cursor-pointer">
+            <label class="form-check-label cursor-pointer" for="login-remember">Remember Me</label>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-purple w-100 py-2.5 fw-semibold d-flex align-items-center justify-content-center gap-2 shadow-purple">
+          <span>Sign In</span>
+          <i class="bi bi-arrow-right"></i>
+        </button>
+      </form>
+
+      <div class="mt-4 pt-4 border-top border-white-10 text-center fs-7 text-muted">
+        Don't have a registered company?
+        <a href="#" onclick="switchAuthView('signup')" class="text-purple fw-semibold text-decoration-none ms-1">Register Company</a>
+      </div>
+    </div>
+
+    <!-- SIGN UP VIEW (Company Registration) -->
+    <div id="signup-view" class="glass-card p-5 w-100 max-w-550 position-relative z-index-10 shadow-lg border-white-8 d-none">
+      
+      <!-- Signup Form Container -->
+      <div id="signup-form-container">
+        <div class="text-center mb-4">
+          <div class="logo-box mx-auto mb-3 bg-purple-20 border-purple-30">
+            <i class="bi bi-building-fill-add text-purple fs-3"></i>
+          </div>
+          <h2 class="fw-bold tracking-tight">Register Your Company</h2>
+          <p class="text-muted fs-7">Configure your workspace and generate your primary administrator profile.</p>
+        </div>
+
+        <form id="signup-form" class="needs-validation" novalidate>
+          <div class="row g-3">
+            <div class="col-md-12">
+              <label class="form-label uppercase-label text-muted fs-8 fw-semibold">Company Name</label>
+              <input type="text" id="signup-company" class="form-control bg-input border-white-15 text-white" placeholder="e.g. Odoo Solutions" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label uppercase-label text-muted fs-8 fw-semibold">Admin First Name</label>
+              <input type="text" id="signup-firstname" class="form-control bg-input border-white-15 text-white" placeholder="First Name" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label uppercase-label text-muted fs-8 fw-semibold">Admin Last Name</label>
+              <input type="text" id="signup-lastname" class="form-control bg-input border-white-15 text-white" placeholder="Last Name" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label uppercase-label text-muted fs-8 fw-semibold">Work Email</label>
+              <input type="email" id="signup-email" class="form-control bg-input border-white-15 text-white" placeholder="admin@company.com" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label uppercase-label text-muted fs-8 fw-semibold">Contact Phone</label>
+              <input type="tel" id="signup-phone" class="form-control bg-input border-white-15 text-white" placeholder="+1234567890" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label uppercase-label text-muted fs-8 fw-semibold">Password</label>
+              <input type="password" id="signup-password" class="form-control bg-input border-white-15 text-white" placeholder="Min 8 characters" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label uppercase-label text-muted fs-8 fw-semibold">Confirm Password</label>
+              <input type="password" id="signup-confirm" class="form-control bg-input border-white-15 text-white" placeholder="Confirm password" required>
+            </div>
+          </div>
+          
+          <button type="submit" class="btn btn-purple w-100 py-2.5 fw-semibold mt-4 shadow-purple">
+            Register Workspace
+          </button>
+        </form>
+
+        <div class="mt-4 pt-3 border-top border-white-10 text-center fs-7 text-muted">
+          Already registered?
+          <a href="#" onclick="switchAuthView('login')" class="text-purple fw-semibold text-decoration-none ms-1">Sign In</a>
+        </div>
+      </div>
+
+      <!-- Signup Success Display Screen -->
+      <div id="signup-success" class="text-center py-4 d-none">
+        <div class="success-box mx-auto mb-4 bg-success-20 border-success-30">
+          <i class="bi bi-patch-check-fill text-success fs-1"></i>
+        </div>
+        <h2 class="fw-bold tracking-tight">Registration Successful!</h2>
+        <p class="text-muted fs-7 max-w-400 mx-auto">
+          Your company database has been initialized and the administrator profile has been generated.
+        </p>
+
+        <!-- Credentials callout box -->
+        <div class="bg-white-3 border border-white-10 rounded-xl p-4 my-4 text-start">
+          <div class="mb-3">
+            <span class="text-muted uppercase-label fs-8 font-semibold">Generated Admin Login ID</span>
+            <div class="fs-4 font-mono fw-bold text-purple" id="generated-login-id"></div>
+          </div>
+          <div class="mb-2">
+            <span class="text-muted uppercase-label fs-8 font-semibold">Company Code</span>
+            <div class="fs-4 font-mono fw-bold text-secondary" id="generated-company-code"></div>
+          </div>
+          <div class="alert alert-warning border-warning-20 bg-warning-10 fs-8 py-2 px-3 rounded-2 mt-3 mb-0">
+            <i class="bi bi-exclamation-triangle-fill me-1"></i> Copy this generated Login ID. You will need it to login.
+          </div>
+        </div>
+
+        <button onclick="switchAuthView('login')" class="btn btn-purple w-100 py-2.5 fw-semibold shadow-purple">
+          Proceed to Sign In
+        </button>
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- ========================================== -->
+  <!-- 2. MAIN APP HUB DASHBOARD (Logged-In UI)   -->
+  <!-- ========================================== -->
+  <div id="app-container" class="d-flex flex-column min-vh-screen d-none">
+    
+    <!-- HEADER NAVBAR -->
+    <header class="navbar navbar-dark sticky-top bg-header border-bottom border-white-10 px-4 py-2.5">
+      <div class="container-fluid d-flex align-items-center justify-content-between p-0">
+        
+        <!-- Left: Logo & Company Name -->
+        <div class="d-flex align-items-center gap-3">
+          <div id="header-logo-box" class="w-35 h-35 rounded-lg bg-purple-20 border-purple-30 d-flex align-items-center justify-content-center text-purple">
+            <i class="bi bi-building-fill text-purple"></i>
+          </div>
+          <span class="fw-bold text-white fs-6 tracking-wide" id="header-company-name"></span>
+        </div>
+
+        <!-- Right: Check-in badge, notifications, and profile menu -->
+        <div class="d-flex align-items-center gap-3">
+          
+          <!-- Live check-in clock badge -->
+          <div class="d-flex align-items-center gap-2 bg-white-5 border border-white-10 px-3 py-1.5 rounded-full fs-8">
+            <span id="header-status-dot" class="status-dot status-absent"></span>
+            <span id="header-status-text" class="fw-medium">Checked Out</span>
+            <span id="header-timer" class="font-mono text-purple d-none fw-semibold">00:00:00</span>
+          </div>
+
+          <!-- Notification Bell -->
+          <div class="dropdown">
+            <button class="btn btn-icon text-muted hover-white position-relative" type="button" id="notif-dropdown" data-bs-toggle="dropdown" aria-expanded="false">
+              <i class="bi bi-bell-fill fs-5"></i>
+              <span id="notif-badge" class="position-absolute top-1 start-70 translate-middle p-1.5 bg-purple border border-dark rounded-circle d-none"></span>
+            </button>
+            <ul id="notif-list-container" class="dropdown-menu dropdown-menu-end glass-card p-3 shadow-lg border-white-8 dropdown-menu-width-320 text-xs" aria-labelledby="notif-dropdown">
+              <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom border-white-10">
+                <span class="fw-bold text-white">Notifications</span>
+                <span id="notif-count-text" class="text-purple fw-semibold">0 Unread</span>
+              </div>
+              <div id="notif-items-list" class="max-h-250 overflow-y-auto space-y-2">
+                <!-- Injected dynamically -->
+              </div>
+            </ul>
+          </div>
+
+          <!-- User Avatar Dropdown -->
+          <div class="dropdown">
+            <button class="btn p-0 border-0 d-flex align-items-center gap-2" type="button" id="profile-dropdown" data-bs-toggle="dropdown" aria-expanded="false">
+              <div id="user-avatar-placeholder" class="w-35 h-35 rounded-circle bg-purple-20 border-purple-30 d-flex align-items-center justify-content-center text-purple font-semibold uppercase"></div>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end glass-card p-2 shadow-lg border-white-8 dropdown-menu-width-200" aria-labelledby="profile-dropdown">
+              <div class="px-3 py-2 border-bottom border-white-10 mb-1.5">
+                <div id="user-profile-name" class="fw-bold text-white text-truncate"></div>
+                <div id="user-profile-code" class="text-muted font-mono fs-8 text-truncate"></div>
+              </div>
+              <li>
+                <button class="dropdown-item py-2 rounded-2 fs-7 flex-align-gap" onclick="viewMyOwnProfile()">
+                  <i class="bi bi-person-fill text-purple"></i><span>My Profile</span>
+                </button>
+              </li>
+              <li>
+                <button class="dropdown-item py-2 rounded-2 fs-7 text-danger flex-align-gap border-top border-white-10 mt-1.5" onclick="logoutUser()">
+                  <i class="bi bi-box-arrow-right"></i><span>Log Out</span>
+                </button>
+              </li>
+            </ul>
+          </div>
+
+        </div>
+
+      </div>
+    </header>
+
+    <div class="flex-1 d-flex overflow-hidden">
+      
+      <!-- LEFT SIDEBAR -->
+      <aside class="sidebar-width bg-sidebar border-end border-white-10 p-3 d-flex flex-column gap-1.5">
+        
+        <button id="tab-overview" class="btn btn-sidebar flex-align-gap text-start w-100 active" onclick="switchMainTab('overview')">
+          <i class="bi bi-grid-1x2-fill"></i><span>Dashboard</span>
+        </button>
+
+        <button id="tab-employees" class="btn btn-sidebar flex-align-gap text-start w-100" onclick="switchMainTab('employees')">
+          <i class="bi bi-people-fill"></i><span>Employees</span>
+        </button>
+
+        <button id="tab-attendance" class="btn btn-sidebar flex-align-gap text-start w-100" onclick="switchMainTab('attendance')">
+          <i class="bi bi-clock-history"></i><span>Attendance</span>
+        </button>
+
+        <button id="tab-leaves" class="btn btn-sidebar flex-align-gap text-start w-100" onclick="switchMainTab('leaves')">
+          <i class="bi bi-calendar-event-fill"></i><span>Time Off</span>
+        </button>
+
+        <button id="tab-payroll" class="btn btn-sidebar flex-align-gap text-start w-100" onclick="switchMainTab('payroll')">
+          <i class="bi bi-file-earmark-spreadsheet-fill"></i><span>Payroll</span>
+        </button>
+
+        <button id="tab-settings" class="btn btn-sidebar flex-align-gap text-start w-100" onclick="switchMainTab('settings')">
+          <i class="bi bi-gear-fill"></i><span>Settings</span>
+        </button>
+
+        <!-- Sidebar Console Check-In Timer Widget -->
+        <div class="mt-auto border-top border-white-10 pt-3 px-1">
+          <span class="text-muted fs-8 font-semibold uppercase-label d-block mb-2">Attendance Console</span>
+          
+          <button id="btn-checkin" class="btn btn-success w-100 flex-align-gap py-2 fs-7 shadow-success" onclick="toggleCheckIn('checkin')">
+            <i class="bi bi-check-circle-fill"></i><span>Check In</span>
+          </button>
+          
+          <button id="btn-checkout" class="btn btn-danger w-100 flex-align-gap py-2 fs-7 d-none shadow-danger animate-pulse" onclick="toggleCheckIn('checkout')">
+            <i class="bi bi-dash-circle-fill"></i><span>Check Out</span>
+          </button>
+          
+          <button id="btn-checkout-done" class="btn btn-secondary w-100 py-2 fs-7 d-none" disabled>
+            Checked Out Today
+          </button>
+        </div>
+
+      </aside>
+
+      <!-- DETAIL CONTENT WORKSPACE PANEL -->
+      <main class="flex-1 overflow-y-auto p-4 p-md-5">
+        
+        <!-- ========================================== -->
+        <!-- 2.1 OVERVIEW MODULE                        -->
+        <!-- ========================================== -->
+        <section id="sect-overview" class="tab-section space-y-6">
+          <div class="mb-4">
+            <h1 class="fw-bold tracking-tight mb-1 fs-3">System Analytics</h1>
+            <p class="text-muted fs-7">Real-time indicators and metrics aggregate.</p>
+          </div>
+
+          <!-- Cards Row -->
+          <div class="row g-4 mb-5">
+            <div class="col-md-4 col-xl">
+              <div class="glass-card p-4">
+                <span class="text-muted fs-8 font-semibold uppercase-label">Total Employees</span>
+                <h3 class="fw-bold text-white mt-1 mb-0" id="metric-total-emp">0</h3>
+              </div>
+            </div>
+            <div class="col-md-4 col-xl border-success-left">
+              <div class="glass-card p-4">
+                <span class="text-muted fs-8 font-semibold uppercase-label">Present Today</span>
+                <h3 class="fw-bold text-success mt-1 mb-0" id="metric-present">0</h3>
+              </div>
+            </div>
+            <div class="col-md-4 col-xl border-warning-left">
+              <div class="glass-card p-4">
+                <span class="text-muted fs-8 font-semibold uppercase-label">Absent Today</span>
+                <h3 class="fw-bold text-warning mt-1 mb-0" id="metric-absent">0</h3>
+              </div>
+            </div>
+            <div class="col-md-6 col-xl border-purple-left">
+              <div class="glass-card p-4">
+                <span class="text-muted fs-8 font-semibold uppercase-label">On Leave Today</span>
+                <h3 class="fw-bold text-purple mt-1 mb-0" id="metric-leaves">0</h3>
+              </div>
+            </div>
+            <div id="metric-payroll-card" class="col-md-6 col-xl">
+              <div class="glass-card p-4">
+                <span class="text-muted fs-8 font-semibold uppercase-label">Monthly Payroll Outflow</span>
+                <h3 class="fw-bold text-white mt-1 mb-0" id="metric-payroll">$0.00</h3>
+              </div>
+            </div>
+          </div>
+
+          <!-- Visual Bar and distribution Charts row -->
+          <div class="row g-4">
+            <!-- Custom Flex/Tailwind Bar Chart -->
+            <div class="col-lg-6">
+              <div class="glass-card p-4 d-flex flex-column h-100">
+                <div class="d-flex align-items-center gap-2 mb-4">
+                  <i class="bi bi-graph-up-arrow text-purple"></i>
+                  <h5 class="fw-bold text-white m-0 fs-6">Attendance Trend (Daily %)</h5>
+                </div>
+                <div class="flex-1 d-flex align-items-end justify-content-between h-200 border-bottom border-white-15 pb-2 px-3 pt-4">
+                  <!-- Custom CSS flex chart elements -->
+                  <div class="d-flex flex-column align-items-center flex-1 chart-column">
+                    <span class="fs-9 fw-bold text-purple mb-1 opacity-0 column-hover">94%</span>
+                    <div class="w-30 bg-purple-gradient rounded-top transition-all" style="height: 94%;"></div>
+                    <span class="text-muted fs-9 mt-2">Mon</span>
+                  </div>
+                  <div class="d-flex flex-column align-items-center flex-1 chart-column">
+                    <span class="fs-9 fw-bold text-purple mb-1 opacity-0 column-hover">96%</span>
+                    <div class="w-30 bg-purple-gradient rounded-top transition-all" style="height: 96%;"></div>
+                    <span class="text-muted fs-9 mt-2">Tue</span>
+                  </div>
+                  <div class="d-flex flex-column align-items-center flex-1 chart-column">
+                    <span class="fs-9 fw-bold text-purple mb-1 opacity-0 column-hover">88%</span>
+                    <div class="w-30 bg-purple-gradient rounded-top transition-all" style="height: 88%;"></div>
+                    <span class="text-muted fs-9 mt-2">Wed</span>
+                  </div>
+                  <div class="d-flex flex-column align-items-center flex-1 chart-column">
+                    <span class="fs-9 fw-bold text-purple mb-1 opacity-0 column-hover">92%</span>
+                    <div class="w-30 bg-purple-gradient rounded-top transition-all" style="height: 92%;"></div>
+                    <span class="text-muted fs-9 mt-2">Thu</span>
+                  </div>
+                  <div class="d-flex flex-column align-items-center flex-1 chart-column">
+                    <span class="fs-9 fw-bold text-purple mb-1 opacity-0 column-hover">98%</span>
+                    <div class="w-30 bg-purple-gradient rounded-top transition-all" style="height: 98%;"></div>
+                    <span class="text-muted fs-9 mt-2">Fri</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Custom Department Distribution Chart -->
+            <div class="col-lg-6">
+              <div class="glass-card p-4 d-flex flex-column h-100">
+                <div class="d-flex align-items-center gap-2 mb-4">
+                  <i class="bi bi-pie-chart-fill text-secondary"></i>
+                  <h5 class="fw-bold text-white m-0 fs-6">Department Distribution</h5>
+                </div>
+                <div class="flex-1 d-flex flex-column justify-content-center gap-3">
+                  <div>
+                    <div class="d-flex justify-content-between fs-8 fw-medium mb-1">
+                      <span>Engineering</span>
+                      <span class="text-muted">3 Employees (60%)</span>
+                    </div>
+                    <div class="progress bg-white-5 h-8">
+                      <div class="progress-bar bg-purple" role="progressbar" style="width: 60%" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                  </div>
+                  <div>
+                    <div class="d-flex justify-content-between fs-8 fw-medium mb-1">
+                      <span>Human Resources</span>
+                      <span class="text-muted">1 Employee (20%)</span>
+                    </div>
+                    <div class="progress bg-white-5 h-8">
+                      <div class="progress-bar bg-secondary" role="progressbar" style="width: 20%" aria-valuenow="20" aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                  </div>
+                  <div>
+                    <div class="d-flex justify-content-between fs-8 fw-medium mb-1">
+                      <span>Operations</span>
+                      <span class="text-muted">1 Employee (20%)</span>
+                    </div>
+                    <div class="progress bg-white-5 h-8">
+                      <div class="progress-bar bg-success" role="progressbar" style="width: 20%" aria-valuenow="20" aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Audit Activity Logs -->
+            <div class="col-12 mt-4">
+              <div class="glass-card p-4">
+                <h5 class="fw-bold text-white mb-4 fs-6">Recent Audit & Log Activities</h5>
+                <div id="audit-logs-container" class="space-y-2 max-h-250 overflow-y-auto">
+                  <!-- Seeded dynamically -->
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- 2.2 EMPLOYEES DIRECTORY MODULE             -->
+        <!-- ========================================== -->
+        <section id="sect-employees" class="tab-section space-y-6 d-none">
+          <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+              <h1 class="fw-bold tracking-tight mb-1 fs-3">Employee Directory</h1>
+              <p class="text-muted fs-7">Manage profile records, bank documentation, and salary information.</p>
+            </div>
+            <button id="btn-add-employee-trigger" class="btn btn-purple flex-align-gap fs-7 shadow-purple" data-bs-toggle="modal" data-bs-target="#createEmployeeModal">
+              <i class="bi bi-person-plus-fill"></i><span>Create Employee</span>
+            </button>
+          </div>
+
+          <!-- Filter & Search Controls -->
+          <div class="row g-3 bg-white-2 border border-white-5 rounded-xl p-4 mb-4">
+            <div class="col-md-4">
+              <div class="input-group">
+                <span class="input-group-text bg-input border-end-0 border-white-15 text-muted"><i class="bi bi-search"></i></span>
+                <input type="text" id="emp-search" class="form-control bg-input border-start-0 border-white-15 text-white fs-7" placeholder="Search by name, code, login ID..." oninput="filterEmployees()">
+              </div>
+            </div>
+            <div class="col-md-3">
+              <select id="emp-filter-dept" class="form-select bg-input border-white-15 text-white fs-7" onchange="filterEmployees()">
+                <option value="">All Departments</option>
+                <!-- Injected dynamically -->
+              </select>
+            </div>
+            <div class="col-md-3">
+              <select id="emp-filter-status" class="form-select bg-input border-white-15 text-white fs-7" onchange="filterEmployees()">
+                <option value="">All Statuses</option>
+                <option value="PRESENT">Present Today</option>
+                <option value="ABSENT">Absent Today</option>
+                <option value="LEAVE">On Leave</option>
+              </select>
+            </div>
+            <div class="col-md-2">
+              <button class="btn btn-secondary w-100 fs-7" onclick="resetEmployeeFilters()">Reset</button>
+            </div>
+          </div>
+
+          <!-- Employee cards Grid Container -->
+          <div id="employees-grid" class="row g-4">
+            <!-- Cards generated dynamically in app.js -->
+          </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- 2.3 ATTENDANCE LEDGER MODULE               -->
+        <!-- ========================================== -->
+        <section id="sect-attendance" class="tab-section space-y-6 d-none">
+          <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+              <h1 class="fw-bold tracking-tight mb-1 fs-3">Attendance Ledger</h1>
+              <p class="text-muted fs-7">Daily logs, overtime, late arrival calculations, and exports.</p>
+            </div>
+            <div id="attendance-exports" class="d-flex gap-2">
+              <button class="btn btn-excel-alt border border-success-20 text-success bg-success-5 flex-align-gap fs-7" onclick="exportAttendance('excel')">
+                <i class="bi bi-file-earmark-spreadsheet-fill"></i><span>Export Excel</span>
+              </button>
+              <button class="btn btn-pdf-alt border border-primary-20 text-purple bg-purple-5 flex-align-gap fs-7" onclick="exportAttendance('pdf')">
+                <i class="bi bi-file-earmark-pdf-fill"></i><span>Export PDF</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Filters -->
+          <div class="d-flex gap-3 align-items-center bg-white-2 border border-white-5 p-3 rounded-xl mb-4 fs-8">
+            <div class="d-flex align-items-center gap-2">
+              <span class="text-muted fw-semibold">From:</span>
+              <input type="date" id="attend-date-start" class="form-control bg-input border-white-15 text-white fs-8 py-1" onchange="filterAttendance()">
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <span class="text-muted fw-semibold">To:</span>
+              <input type="date" id="attend-date-end" class="form-control bg-input border-white-15 text-white fs-8 py-1" onchange="filterAttendance()">
+            </div>
+            <button class="btn text-purple text-decoration-underline p-0 border-0 fs-8 fw-semibold ms-2" onclick="resetAttendanceFilters()">Reset Dates</button>
+          </div>
+
+          <!-- Table structure -->
+          <div class="glass-card overflow-hidden">
+            <div class="table-responsive">
+              <table class="table table-hover align-middle border-collapse mb-0 fs-7.5">
+                <thead>
+                  <tr class="bg-white-3 border-bottom border-white-10 text-muted">
+                    <th class="p-3 fw-bold" id="th-attend-emp">Employee</th>
+                    <th class="p-3 fw-bold">Date</th>
+                    <th class="p-3 fw-bold">Check In</th>
+                    <th class="p-3 fw-bold">Check Out</th>
+                    <th class="p-3 fw-bold">Logged Hours</th>
+                    <th class="p-3 fw-bold">Late Minutes</th>
+                    <th class="p-3 fw-bold">Overtime (Min)</th>
+                    <th class="p-3 fw-bold">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="attendance-table-body">
+                  <!-- Rows injected dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- 2.4 LEAVES REQUEST & TIME OFF MODULE       -->
+        <!-- ========================================== -->
+        <section id="sect-leaves" class="tab-section space-y-6 d-none">
+          <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+              <h1 class="fw-bold tracking-tight mb-1 fs-3">Time Off Requests</h1>
+              <p class="text-muted fs-7">Submit, review, and authorize employee leave requests.</p>
+            </div>
+            <button id="btn-apply-leave-trigger" class="btn btn-purple flex-align-gap fs-7 shadow-purple" data-bs-toggle="modal" data-bs-target="#applyLeaveModal">
+              <i class="bi bi-calendar-plus-fill"></i><span>Apply Leave</span>
+            </button>
+          </div>
+
+          <!-- Leave Log list table -->
+          <div class="glass-card overflow-hidden">
+            <div class="table-responsive">
+              <table class="table table-hover align-middle border-collapse mb-0 fs-7.5">
+                <thead>
+                  <tr class="bg-white-3 border-bottom border-white-10 text-muted">
+                    <th class="p-3 fw-bold">Employee</th>
+                    <th class="p-3 fw-bold">Type</th>
+                    <th class="p-3 fw-bold">Duration</th>
+                    <th class="p-3 fw-bold">Reason</th>
+                    <th class="p-3 fw-bold">Status</th>
+                    <th class="p-3 fw-bold">Approver Remark</th>
+                    <th class="p-3 fw-bold text-center" id="th-leave-actions">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="leaves-table-body">
+                  <!-- Rows injected dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- 2.5 PAYROLL SLIPS MODULE                   -->
+        <!-- ========================================== -->
+        <section id="sect-payroll" class="tab-section space-y-6 d-none">
+          <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+              <h1 class="fw-bold tracking-tight mb-1 fs-3">Payroll & Payslips</h1>
+              <p class="text-muted fs-7">Recalculate monthly salary distributions, generate slips, and dispatch emails.</p>
+            </div>
+            <button id="btn-generate-payroll-trigger" class="btn btn-purple flex-align-gap fs-7 shadow-purple" data-bs-toggle="modal" data-bs-target="#generatePayrollModal">
+              <i class="bi bi-wallet2"></i><span>Generate Salary Slip</span>
+            </button>
+          </div>
+
+          <!-- Payroll Ledger Table -->
+          <div class="glass-card overflow-hidden">
+            <div class="table-responsive">
+              <table class="table table-hover align-middle border-collapse mb-0 fs-7.5">
+                <thead>
+                  <tr class="bg-white-3 border-bottom border-white-10 text-muted">
+                    <th class="p-3 fw-bold">Employee</th>
+                    <th class="p-3 fw-bold">Period</th>
+                    <th class="p-3 fw-bold">Gross Payout</th>
+                    <th class="p-3 fw-bold">Deductions</th>
+                    <th class="p-3 fw-bold">Net Payout</th>
+                    <th class="p-3 fw-bold">Status</th>
+                    <th class="p-3 fw-bold text-center">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="payroll-table-body">
+                  <!-- Rows injected dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- 2.6 HR SETTINGS MODULE                     -->
+        <!-- ========================================== -->
+        <section id="sect-settings" class="tab-section space-y-6 d-none">
+          <div class="mb-4">
+            <h1 class="fw-bold tracking-tight mb-1 fs-3">HR Settings Panel</h1>
+            <p class="text-muted fs-7">Configure master departments, designation mappings, office branches, and holidays.</p>
+          </div>
+
+          <div id="settings-admin-view" class="row g-4">
+            <!-- Departments Card -->
+            <div class="col-md-6">
+              <div class="glass-card p-4 space-y-3 h-100">
+                <h5 class="fw-bold text-purple fs-6">Workspace Departments</h5>
+                <div id="settings-depts-list" class="space-y-2 max-h-200 overflow-y-auto pr-1 text-xs">
+                  <!-- Dynamic -->
+                </div>
+                <form id="add-dept-form" class="d-flex gap-2 pt-2 border-top border-white-10">
+                  <input type="text" id="add-dept-name" required placeholder="Dept Name" class="form-control bg-input border-white-15 text-white fs-7 py-1 px-2">
+                  <input type="text" id="add-dept-code" required placeholder="CODE" class="form-control bg-input border-white-15 text-white fs-7 py-1 px-2 w-80">
+                  <button type="submit" class="btn btn-purple fs-7 px-3 py-1 fw-semibold">Add</button>
+                </form>
+              </div>
+            </div>
+
+            <!-- Locations Card -->
+            <div class="col-md-6">
+              <div class="glass-card p-4 space-y-3 h-100">
+                <h5 class="fw-bold text-purple fs-6">Office Locations</h5>
+                <div id="settings-locs-list" class="space-y-2 max-h-200 overflow-y-auto pr-1 text-xs">
+                  <!-- Dynamic -->
+                </div>
+                <form id="add-loc-form" class="space-y-2 pt-2 border-top border-white-10 text-xs">
+                  <div class="d-flex gap-2">
+                    <input type="text" id="add-loc-name" required placeholder="Branch Name" class="form-control bg-input border-white-15 text-white fs-7 py-1 px-2">
+                    <input type="text" id="add-loc-code" required placeholder="CODE" class="form-control bg-input border-white-15 text-white fs-7 py-1 px-2 w-80">
+                  </div>
+                  <div class="d-flex gap-2">
+                    <input type="text" id="add-loc-address" required placeholder="Full Address" class="form-control bg-input border-white-15 text-white fs-7 py-1 px-2 flex-1">
+                    <button type="submit" class="btn btn-purple fs-7 px-3 py-1 fw-semibold">Add</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+
+            <!-- Holiday Calendar Card -->
+            <div class="col-12">
+              <div class="glass-card p-4 space-y-3">
+                <h5 class="fw-bold text-purple fs-6">Holiday Calendar</h5>
+                <div id="settings-holidays-grid" class="row g-3 max-h-200 overflow-y-auto pr-1 text-xs">
+                  <!-- Dynamic -->
+                </div>
+                <form id="add-holiday-form" class="row g-2 pt-2 border-top border-white-10 align-items-center">
+                  <div class="col-md-6">
+                    <input type="text" id="add-holiday-name" required placeholder="Holiday Title" class="form-control bg-input border-white-15 text-white fs-7 py-1 px-2">
+                  </div>
+                  <div class="col-md-4">
+                    <input type="date" id="add-holiday-date" required class="form-control bg-input border-white-15 text-white fs-7 py-1 px-2">
+                  </div>
+                  <div class="col-md-2">
+                    <button type="submit" class="btn btn-purple fs-7 w-100 py-1.5 fw-semibold">Add Holiday</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+
+          <div id="settings-employee-view" class="glass-card p-4 text-center text-muted fs-7 d-none">
+            System configuration models are accessible to administrators and HR officers only.
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+  </div>
+
+
+  <!-- ========================================== -->
+  <!-- 3. MODALS AND POPUPS WINDOWS SYSTEM        -->
+  <!-- ========================================== -->
+
+  <!-- 3.1 DYNAMIC PROFILE DETAILS INTERACTIVE MODAL (With wireframe sub-tabs) -->
+  <div class="modal fade" id="employeeDetailModal" tabindex="-1" aria-labelledby="employeeDetailModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content glass-modal">
+        <div class="modal-header border-white-10 pb-2">
+          <h5 class="modal-title fw-bold fs-6" id="employeeDetailModalLabel">Employee Profile Detail</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-4">
+          
+          <!-- Profile Banner -->
+          <div class="d-flex align-items-center gap-3 bg-white-5 border border-white-10 rounded-xl p-4 mb-4">
+            <div id="modal-emp-photo" class="w-65 h-65 rounded-circle bg-purple-20 border-purple-30 d-flex align-items-center justify-content-center text-purple fs-2 fw-semibold uppercase border"></div>
+            <div>
+              <h4 id="modal-emp-fullname" class="fw-bold text-white mb-0.5 fs-5"></h4>
+              <p id="modal-emp-designation" class="text-muted fs-7 mb-0.5"></p>
+              <span id="modal-emp-department" class="text-purple fs-8 fw-semibold font-mono"></span>
+            </div>
+          </div>
+
+          <!-- SUB-TAB BUTTONS MENU -->
+          <div class="d-flex gap-1 border-bottom border-white-10 mb-4 overflow-x-auto scrollbar-none">
+            <button id="modal-tab-resume" class="btn btn-modal-tab active" onclick="switchProfileModalTab('resume')">Resume</button>
+            <button id="modal-tab-private" class="btn btn-modal-tab" onclick="switchProfileModalTab('private')">Private Info</button>
+            <button id="modal-tab-salary" class="btn btn-modal-tab" onclick="switchProfileModalTab('salary')">Salary Info</button>
+            <button id="modal-tab-security" class="btn btn-modal-tab" onclick="switchProfileModalTab('security')">Security</button>
+          </div>
+
+          <!-- TAB CONTENTS -->
+          <div id="modal-tab-content-container" class="fs-7.5">
+            
+            <!-- Tab 1: RESUME -->
+            <div id="modal-sect-resume" class="modal-tab-sect animate-fadeIn">
+              <div class="row g-4">
+                <div class="col-md-8 space-y-4">
+                  <div class="bg-white-3 border border-white-5 rounded-xl p-3">
+                    <h6 class="fw-bold text-purple mb-2">About</h6>
+                    <p class="text-muted leading-relaxed mb-0">
+                      Highly motivated professional dedicated to engineering top-tier systems, executing complex architecture strategies, and developing responsive interfaces with clean structures.
+                    </p>
+                  </div>
+                  <div class="bg-white-3 border border-white-5 rounded-xl p-3">
+                    <h6 class="fw-bold text-purple mb-2">What I love about my job</h6>
+                    <p class="text-muted leading-relaxed mb-0">
+                      Collaborating with brilliant cross-functional teams to build clean full-stack systems, automating tedious developer workflows, and shipping features that improve corporate operations.
+                    </p>
+                  </div>
+                  <div class="bg-white-3 border border-white-5 rounded-xl p-3">
+                    <h6 class="fw-bold text-purple mb-2">My interests and hobbies</h6>
+                    <p class="text-muted leading-relaxed mb-0">
+                      Exploring open-source repositories, analyzing scalable cloud deployments, cycling, and reading deep technical guides on database optimizations.
+                    </p>
+                  </div>
+                </div>
+                <div class="col-md-4 space-y-4">
+                  <div class="bg-white-3 border border-white-5 rounded-xl p-3">
+                    <h6 class="fw-bold text-purple mb-3">Skills</h6>
+                    <div id="modal-resume-skills" class="d-flex flex-wrap gap-1.5">
+                      <!-- Injected -->
+                    </div>
+                    <button type="button" class="btn btn-outline-white-20 w-100 fs-9 py-1 mt-3" onclick="alert('Demo: adding skill...')">+ Add Skills</button>
+                  </div>
+                  <div class="bg-white-3 border border-white-5 rounded-xl p-3">
+                    <h6 class="fw-bold text-purple mb-3">Certifications</h6>
+                    <div class="space-y-2">
+                      <div class="bg-white-3 border border-white-5 p-2 rounded">
+                        <p class="fw-bold mb-0.5">AWS Architect Associate</p>
+                        <p class="text-muted fs-9 mb-0">Issued Dec 2025</p>
+                      </div>
+                      <div class="bg-white-3 border border-white-5 p-2 rounded">
+                        <p class="fw-bold mb-0.5">Bootstrap design certification</p>
+                        <p class="text-muted fs-9 mb-0">Issued Mar 2024</p>
+                      </div>
+                    </div>
+                    <button type="button" class="btn btn-outline-white-20 w-100 fs-9 py-1 mt-3" onclick="alert('Demo: adding cert...')">+ Add Certifications</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tab 2: PRIVATE INFO -->
+            <div id="modal-sect-private" class="modal-tab-sect d-none animate-fadeIn">
+              <div class="row g-4">
+                <!-- Personal Info column -->
+                <div class="col-md-6">
+                  <h6 class="fw-bold text-purple border-bottom border-white-10 pb-1.5 mb-3">Private Details</h6>
+                  <div class="space-y-2.5">
+                    <div class="d-flex justify-content-between py-1 border-bottom border-white-5">
+                      <span class="text-muted">Date of Birth</span>
+                      <span id="modal-private-dob"></span>
+                    </div>
+                    <div class="d-flex justify-content-between py-1 border-bottom border-white-5">
+                      <span class="text-muted">Gender</span>
+                      <span id="modal-private-gender"></span>
+                    </div>
+                    <div class="d-flex justify-content-between py-1 border-bottom border-white-5">
+                      <span class="text-muted">Marital Status</span>
+                      <span id="modal-private-marital"></span>
+                    </div>
+                    <div class="d-flex justify-content-between py-1 border-bottom border-white-5">
+                      <span class="text-muted">Personal Email</span>
+                      <span id="modal-private-email" class="font-mono"></span>
+                    </div>
+                    <div class="d-flex justify-content-between py-1 border-bottom border-white-5">
+                      <span class="text-muted">Contact Phone</span>
+                      <span id="modal-private-phone"></span>
+                    </div>
+                    <div class="d-flex justify-content-between py-1 border-bottom border-white-5">
+                      <span class="text-muted">Nationality</span>
+                      <span id="modal-private-nationality"></span>
+                    </div>
+                    <div class="d-flex justify-content-between py-1 border-bottom border-white-5">
+                      <span class="text-muted">Date of Joining</span>
+                      <span id="modal-private-joining"></span>
+                    </div>
+                    <div class="d-flex flex-column py-1">
+                      <span class="text-muted mb-1">Residential Address</span>
+                      <span id="modal-private-address" class="bg-white-3 border border-white-5 rounded p-2 text-muted"></span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Bank Info column -->
+                <div class="col-md-6">
+                  <h6 class="fw-bold text-purple border-bottom border-white-10 pb-1.5 mb-3">Bank & Documentation</h6>
+                  <div class="bg-white-3 border border-white-5 p-4 rounded-xl space-y-2.5">
+                    <div class="d-flex justify-content-between py-1 border-bottom border-white-5">
+                      <span class="text-muted">Bank Name</span>
+                      <span id="modal-bank-name" class="fw-semibold text-white"></span>
+                    </div>
+                    <div class="d-flex justify-content-between py-1 border-bottom border-white-5">
+                      <span class="text-muted">Account Number</span>
+                      <span id="modal-bank-account" class="font-mono fw-semibold text-white"></span>
+                    </div>
+                    <div class="d-flex justify-content-between py-1 border-bottom border-white-5">
+                      <span class="text-muted">IFSC Code</span>
+                      <span id="modal-bank-ifsc" class="font-mono text-secondary fw-semibold"></span>
+                    </div>
+                    <div class="d-flex justify-content-between py-1 border-bottom border-white-5">
+                      <span class="text-muted">PAN Card</span>
+                      <span id="modal-bank-pan" class="font-mono"></span>
+                    </div>
+                    <div class="d-flex justify-content-between py-1 border-bottom border-white-5">
+                      <span class="text-muted">UAN Number</span>
+                      <span id="modal-bank-uan" class="font-mono"></span>
+                    </div>
+                    <div class="d-flex justify-content-between py-1 border-bottom border-white-5">
+                      <span class="text-muted">PF Number</span>
+                      <span id="modal-bank-pf" class="font-mono"></span>
+                    </div>
+                    <div class="d-flex justify-content-between py-1 pt-2">
+                      <span class="text-muted">Employee Code</span>
+                      <span id="modal-bank-code" class="font-mono fw-bold text-purple"></span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tab 3: SALARY INFO -->
+            <div id="modal-sect-salary" class="modal-tab-sect d-none animate-fadeIn">
+              <div id="modal-salary-authorized-view">
+                <!-- Summary block -->
+                <div class="row g-3 bg-white-3 border border-white-5 rounded-xl p-3 text-center mb-4 text-xs">
+                  <div class="col-6 col-md-3">
+                    <span class="text-muted d-block uppercase-label fs-9">Monthly Wage</span>
+                    <span id="modal-sal-monthly" class="fw-bold fs-6"></span>
+                  </div>
+                  <div class="col-6 col-md-3">
+                    <span class="text-muted d-block uppercase-label fs-9">Yearly Wage</span>
+                    <span id="modal-sal-yearly" class="fw-bold fs-6 text-purple"></span>
+                  </div>
+                  <div class="col-6 col-md-3">
+                    <span class="text-muted d-block uppercase-label fs-9">Working Days</span>
+                    <span class="fw-bold fs-6">5 Days / wk</span>
+                  </div>
+                  <div class="col-6 col-md-3">
+                    <span class="text-muted d-block uppercase-label fs-9">Break Duration</span>
+                    <span class="fw-bold fs-6">1.0 hrs / day</span>
+                  </div>
+                </div>
+
+                <div class="row g-4">
+                  <!-- Earnings Column -->
+                  <div class="col-md-6">
+                    <h6 class="fw-bold text-success border-bottom border-white-10 pb-1.5 mb-3">Earnings Structure</h6>
+                    <div class="space-y-2">
+                      <div class="d-flex justify-content-between py-1 border-bottom border-white-5">
+                        <span>Basic Salary <span class="text-muted fs-9">(50% of wage)</span></span>
+                        <span id="modal-sal-basic" class="fw-semibold text-white"></span>
+                      </div>
+                      <div class="d-flex justify-content-between py-1 border-bottom border-white-5">
+                        <span>House Rent Allowance <span class="text-muted fs-9">(50% of basic)</span></span>
+                        <span id="modal-sal-hra" class="fw-semibold text-white"></span>
+                      </div>
+                      <div class="d-flex justify-content-between py-1 border-bottom border-white-5">
+                        <span>Standard Allowance <span class="text-muted fs-9">(16.67% of basic)</span></span>
+                        <span id="modal-sal-std" class="fw-semibold text-white"></span>
+                      </div>
+                      <div class="d-flex justify-content-between py-1 border-bottom border-white-5">
+                        <span>Performance Bonus <span class="text-muted fs-9">(8.33% of basic)</span></span>
+                        <span id="modal-sal-bonus" class="fw-semibold text-white"></span>
+                      </div>
+                      <div class="d-flex justify-content-between py-1 border-bottom border-white-5">
+                        <span>Leave Travel Allowance <span class="text-muted fs-9">(8.33% of basic)</span></span>
+                        <span id="modal-sal-lta" class="fw-semibold text-white"></span>
+                      </div>
+                      <div class="d-flex justify-content-between py-1">
+                        <span>Fixed Allowance <span class="text-muted fs-9">(Remaining balance)</span></span>
+                        <span id="modal-sal-fixed" class="fw-bold text-purple"></span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Deductions Column -->
+                  <div class="col-md-6 space-y-4">
+                    <div>
+                      <h6 class="fw-bold text-danger border-bottom border-white-10 pb-1.5 mb-3">Statutory Deductions</h6>
+                      <div class="space-y-2">
+                        <div class="d-flex justify-content-between py-1 border-bottom border-white-5">
+                          <span>Provident Fund (PF) <span class="text-muted fs-9">(12% of basic)</span></span>
+                          <span id="modal-sal-pf" class="fw-semibold text-danger"></span>
+                        </div>
+                        <div class="d-flex justify-content-between py-1">
+                          <span>Professional Tax (PT)</span>
+                          <span id="modal-sal-pt" class="fw-semibold text-danger"></span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="bg-success-5 border border-success-20 rounded-xl p-3 mt-2">
+                      <div class="d-flex justify-content-between align-items-center fw-semibold">
+                        <span class="text-white">Net Take-Home Salary</span>
+                        <span id="modal-sal-net" class="text-success fs-5 fw-bold"></span>
+                      </div>
+                      <p class="text-muted fs-9 mt-2 mb-0">
+                        * Salaries are computed monthly based on days present. Deductions PF/PT are automatically calculated.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Hidden view message -->
+              <div id="modal-salary-unauthorized-view" class="text-center py-4 text-muted d-none">
+                <i class="bi bi-eye-slash-fill fs-2 d-block mb-2 text-white-30"></i>
+                Salary structure is confidential and visible to HR Admins only.
+              </div>
+            </div>
+
+            <!-- Tab 4: SECURITY -->
+            <div id="modal-sect-security" class="modal-tab-sect d-none animate-fadeIn">
+              <div class="max-w-350 mx-auto py-3">
+                <div class="text-center mb-3">
+                  <h6 class="fw-bold text-white mb-1">Change Account Password</h6>
+                  <p class="text-muted fs-9">Provide your current password to authorize updates.</p>
+                </div>
+                <form id="modal-password-form" class="space-y-3">
+                  <div>
+                    <label class="form-label text-muted fs-9 mb-0.5">Current Password</label>
+                    <input type="password" id="modal-pass-current" required placeholder="••••••••" class="form-control bg-input border-white-15 text-white fs-7 py-1 px-2">
+                  </div>
+                  <div>
+                    <label class="form-label text-muted fs-9 mb-0.5">New Password</label>
+                    <input type="password" id="modal-pass-new" required placeholder="Min 8 characters" class="form-control bg-input border-white-15 text-white fs-7 py-1 px-2">
+                  </div>
+                  <div>
+                    <label class="form-label text-muted fs-9 mb-0.5">Confirm New Password</label>
+                    <input type="password" id="modal-pass-confirm" required placeholder="Confirm password" class="form-control bg-input border-white-15 text-white fs-7 py-1 px-2">
+                  </div>
+                  <button type="submit" class="btn btn-purple w-100 py-1.5 fs-7 mt-3 fw-semibold shadow-purple">Update Credentials</button>
+                </form>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3.2 CREATE EMPLOYEE MODAL (HR/Admin only) -->
+  <div class="modal fade" id="createEmployeeModal" tabindex="-1" aria-labelledby="createEmployeeModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content glass-modal">
+        <div class="modal-header border-white-10 pb-2">
+          <h5 class="modal-title fw-bold fs-6" id="createEmployeeModalLabel">Add New Employee Profile</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-4">
+          <form id="create-employee-form" class="needs-validation text-xs" novalidate>
+            <div class="row g-3">
+              
+              <!-- Core info -->
+              <div class="col-md-6">
+                <label class="form-label text-muted fs-8 fw-semibold mb-0.5">First Name</label>
+                <input type="text" id="create-firstname" required class="form-control bg-input border-white-15 text-white py-1.5 px-2">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label text-muted fs-8 fw-semibold mb-0.5">Last Name</label>
+                <input type="text" id="create-lastname" required class="form-control bg-input border-white-15 text-white py-1.5 px-2">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label text-muted fs-8 fw-semibold mb-0.5">Work Email</label>
+                <input type="email" id="create-email" required class="form-control bg-input border-white-15 text-white py-1.5 px-2">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label text-muted fs-8 fw-semibold mb-0.5">Contact Phone</label>
+                <input type="text" id="create-phone" required class="form-control bg-input border-white-15 text-white py-1.5 px-2">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label text-muted fs-8 fw-semibold mb-0.5">Joining Date</label>
+                <input type="date" id="create-joining" required class="form-control bg-input border-white-15 text-white py-1.5 px-2">
+              </div>
+
+              <!-- Metadata structures -->
+              <div class="col-md-6">
+                <label class="form-label text-muted fs-8 fw-semibold mb-0.5">Department</label>
+                <select id="create-dept" required class="form-select bg-input border-white-15 text-white py-1.5 px-2">
+                  <!-- Dynamic -->
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label text-muted fs-8 fw-semibold mb-0.5">Designation</label>
+                <select id="create-desig" required class="form-select bg-input border-white-15 text-white py-1.5 px-2">
+                  <option value="Senior Software Engineer">Senior Software Engineer</option>
+                  <option value="HR Manager">HR Manager</option>
+                  <option value="Operations Associate">Operations Associate</option>
+                  <option value="Project Lead">Project Lead</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label text-muted fs-8 fw-semibold mb-0.5">Location</label>
+                <select id="create-loc" required class="form-select bg-input border-white-15 text-white py-1.5 px-2">
+                  <!-- Dynamic -->
+                </select>
+              </div>
+
+              <!-- Private fields -->
+              <div class="col-md-6">
+                <label class="form-label text-muted fs-8 fw-semibold mb-0.5">Date of Birth</label>
+                <input type="date" id="create-dob" class="form-control bg-input border-white-15 text-white py-1.5 px-2">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label text-muted fs-8 fw-semibold mb-0.5">Nationality</label>
+                <input type="text" id="create-nationality" class="form-control bg-input border-white-15 text-white py-1.5 px-2">
+              </div>
+              <div class="col-md-4">
+                <label class="form-label text-muted fs-8 fw-semibold mb-0.5">PAN Card</label>
+                <input type="text" id="create-pan" class="form-control bg-input border-white-15 text-white py-1.5 px-2">
+              </div>
+              <div class="col-md-4">
+                <label class="form-label text-muted fs-8 fw-semibold mb-0.5">Aadhaar Card</label>
+                <input type="text" id="create-aadhaar" class="form-control bg-input border-white-15 text-white py-1.5 px-2">
+              </div>
+              <div class="col-md-4">
+                <label class="form-label text-muted fs-8 fw-semibold mb-0.5">UAN Number</label>
+                <input type="text" id="create-uan" class="form-control bg-input border-white-15 text-white py-1.5 px-2">
+              </div>
+              
+              <!-- Bank details fields -->
+              <div class="col-md-4">
+                <label class="form-label text-muted fs-8 fw-semibold mb-0.5">Bank Name</label>
+                <input type="text" id="create-bank-name" placeholder="e.g. Chase" class="form-control bg-input border-white-15 text-white py-1.5 px-2">
+              </div>
+              <div class="col-md-4">
+                <label class="form-label text-muted fs-8 fw-semibold mb-0.5">Account Number</label>
+                <input type="text" id="create-bank-acc" placeholder="e.g. 10002888" class="form-control bg-input border-white-15 text-white py-1.5 px-2">
+              </div>
+              <div class="col-md-4">
+                <label class="form-label text-muted fs-8 fw-semibold mb-0.5">IFSC / Code</label>
+                <input type="text" id="create-bank-ifsc" placeholder="e.g. CHAS0001" class="form-control bg-input border-white-15 text-white py-1.5 px-2">
+              </div>
+
+              <!-- Salary fields -->
+              <div class="col-md-12 border-top border-white-10 pt-3 mt-3">
+                <label class="form-label text-muted fs-8 fw-semibold mb-0.5">Monthly Gross Salary ($)</label>
+                <input type="number" id="create-gross" required placeholder="Gross Wage amount, e.g. 6000" class="form-control bg-input border-white-15 text-white py-1.5 px-2">
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-purple w-100 py-2.5 fw-semibold mt-4 shadow-purple">Add Employee Profile</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3.3 APPLY FOR LEAVE MODAL -->
+  <div class="modal fade" id="applyLeaveModal" tabindex="-1" aria-labelledby="applyLeaveModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-md">
+      <div class="modal-content glass-modal">
+        <div class="modal-header border-white-10 pb-2">
+          <h5 class="modal-title fw-bold fs-6" id="applyLeaveModalLabel">Apply for Leave</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-4 text-xs">
+          <form id="apply-leave-form" class="space-y-4">
+            <div>
+              <label class="form-label text-muted fs-8 fw-semibold mb-0.5">Leave Type</label>
+              <select id="leave-type" class="form-select bg-input border-white-15 text-white py-1.5 px-2">
+                <option value="PAID">Paid Leave</option>
+                <option value="SICK">Sick Leave</option>
+                <option value="UNPAID">Unpaid Leave</option>
+              </select>
+            </div>
+            <div class="row g-2">
+              <div class="col-6">
+                <label class="form-label text-muted fs-8 fw-semibold mb-0.5">Start Date</label>
+                <input type="date" id="leave-start" required class="form-control bg-input border-white-15 text-white py-1.5 px-2">
+              </div>
+              <div class="col-6">
+                <label class="form-label text-muted fs-8 fw-semibold mb-0.5">End Date</label>
+                <input type="date" id="leave-end" required class="form-control bg-input border-white-15 text-white py-1.5 px-2">
+              </div>
+            </div>
+            <div>
+              <label class="form-label text-muted fs-8 fw-semibold mb-0.5">Reason details</label>
+              <textarea id="leave-reason" required rows="3" placeholder="Reason for leave request..." class="form-control bg-input border-white-15 text-white p-2 resize-none"></textarea>
+            </div>
+            <button type="submit" class="btn btn-purple w-100 py-2 fw-semibold mt-3 shadow-purple">Submit Application</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3.4 COMPILE MONTHLY SALARY MODAL (Admin/HR only) -->
+  <div class="modal fade" id="generatePayrollModal" tabindex="-1" aria-labelledby="generatePayrollModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-md">
+      <div class="modal-content glass-modal">
+        <div class="modal-header border-white-10 pb-2">
+          <h5 class="modal-title fw-bold fs-6" id="generatePayrollModalLabel">Generate Employee Monthly Salary</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-4 text-xs">
+          <form id="generate-payroll-form" class="space-y-4">
+            <div>
+              <label class="form-label text-muted fs-8 fw-semibold mb-0.5">Select Employee</label>
+              <select id="payroll-emp-select" required class="form-select bg-input border-white-15 text-white py-1.5 px-2">
+                <!-- Injected dynamically -->
+              </select>
+            </div>
+            <div class="row g-2">
+              <div class="col-6">
+                <label class="form-label text-muted fs-8 fw-semibold mb-0.5">Month (1-12)</label>
+                <input type="number" id="payroll-month" required min="1" max="12" class="form-control bg-input border-white-15 text-white py-1.5 px-2">
+              </div>
+              <div class="col-6">
+                <label class="form-label text-muted fs-8 fw-semibold mb-0.5">Year</label>
+                <input type="number" id="payroll-year" required min="2020" max="2100" class="form-control bg-input border-white-15 text-white py-1.5 px-2">
+              </div>
+            </div>
+            <button type="submit" class="btn btn-purple w-100 py-2 fw-semibold mt-3 shadow-purple">Compile and Generate</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3.5 FORCE PASSWORD RESET MODAL -->
+  <div class="modal fade" id="forcePasswordModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="forcePasswordModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-md">
+      <div class="modal-content glass-modal">
+        <div class="modal-header border-white-10 pb-2">
+          <h5 class="modal-title fw-bold fs-6 text-warning" id="forcePasswordModalLabel">Reset Default Password</h5>
+        </div>
+        <div class="modal-body p-4 text-xs">
+          <p class="text-muted fs-8 leading-relaxed mb-4">
+            You are signing in to your employee profile for the first time. The system requires you to update the default credentials before continuing to your workspace.
+          </p>
+          <form id="force-password-form" class="space-y-3">
+            <div>
+              <label class="form-label text-muted fs-9 mb-0.5">New Password</label>
+              <input type="password" id="force-pass-new" required placeholder="Min 8 characters" class="form-control bg-input border-white-15 text-white py-2">
+            </div>
+            <div>
+              <label class="form-label text-muted fs-9 mb-0.5">Confirm New Password</label>
+              <input type="password" id="force-pass-confirm" required placeholder="Confirm new password" class="form-control bg-input border-white-15 text-white py-2">
+            </div>
+            <button type="submit" class="btn btn-purple w-100 py-2 fw-semibold mt-3 shadow-purple">Update Password & Log In</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- 4. JAVASCRIPT LIBRARIES & SCRIPTS          -->
+  <!-- ========================================== -->
+  <!-- Bootstrap 5 JS Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- Main Application Script logic -->
+  <script src="app.js"></script>
+</body>
+</html>
